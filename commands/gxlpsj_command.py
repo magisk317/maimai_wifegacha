@@ -63,6 +63,8 @@ class GxlpsjCommand(BaseCommand):
         settings = self._settings
         chat_stream = getattr(self.message, "chat_stream", None)
         user_info = getattr(chat_stream, "user_info", None)
+        group_info = getattr(chat_stream, "group_info", None)
+        group_id = str(getattr(group_info, "group_id", "") or "")
         sender_id = str(getattr(user_info, "user_id", "") or getattr(getattr(self.message, "sender", None), "user_id", ""))
         if not sender_id:
             await self.send_text("无法识别你的身份，无法同步数据。")

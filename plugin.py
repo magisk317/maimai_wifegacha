@@ -111,6 +111,11 @@ class MaiMaiWifegachaPlugin(BasePlugin):
             "limit": ConfigField(type=int, default=10, description="每日离婚次数限制"),
             "cooldown": ConfigField(type=int, default=10, description="离婚冷却（秒）"),
         },
+        "exchange": {
+            "enabled": ConfigField(type=bool, default=True, description="是否开启交换老婆功能"),
+            "block_groups": ConfigField(type=list, default=[], description="禁用交换老婆的群号列表"),
+            "request_ttl": ConfigField(type=int, default=30, description="交换请求等待秒数"),
+        },
         "permissions": {
             "admin_ids": ConfigField(type=list, default=[], description="管理员账号"),
             "all_operation_ids": ConfigField(type=list, default=[], description="拥有全部老婆管理权限的账号"),

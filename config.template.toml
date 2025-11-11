@@ -42,6 +42,11 @@ block_groups = [] # 禁止离婚的群
 limit = 10 # 每日离婚上限
 cooldown = 10 # 离婚冷却时间（秒）
 
+[exchange] # 交换老婆
+enabled = true # 是否开启交换老婆
+block_groups = [] # 禁止交换老婆的群
+request_ttl = 30 # 请求等待时间（秒）
+
 [permissions] # 管理权限
 admin_ids = [] # 管理员账号
 all_operation_ids = [] # 拥有全部权限的账号集合

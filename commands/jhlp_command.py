@@ -39,7 +39,7 @@ from ..utils import (
     pop_exchange_request,
 )
 
-REQUEST_TTL = 30  # seconds
+DEFAULT_REQUEST_TTL = 30  # seconds
 
 
 TRIGGER = "交换老婆"
@@ -64,6 +64,9 @@ class JhlpCommand(BaseCommand):
         self._settings = {
             "db_path": cfg.get("database", {}).get("path", DEFAULT_DB_PATH),
             "plugin_block_groups": {str(g) for g in cfg.get("plugin", {}).get("block_groups", [])},
+            "enabled": cfg.get("exchange", {}).get("enabled", True),
+            "block_groups": {str(g) for g in cfg.get("exchange", {}).get("block_groups", [])},
+            "request_ttl": max(5, int(cfg.get("exchange", {}).get("request_ttl", DEFAULT_REQUEST_TTL))),
         }
 
     async def execute(self) -> Tuple[bool, Optional[str], bool]:
@@ -79,6 +82,12 @@ class JhlpCommand(BaseCommand):
         user_id = str(user_info.user_id)
         if group_id in settings["plugin_block_groups"]:
             return False, "blocked_group", True
+        if not settings["enabled"]:
+            await self.send_text("交换老婆功能未开启。")
+            return False, "disabled", True
+        if group_id in settings["block_groups"]:
+            await self.send_text("本群已禁用交换老婆功能。")
+            return False, "exchange_blocked", True
 
         action, target_id = self._parse_args(user_id)
         if not target_id:
@@ -122,9 +131,10 @@ class JhlpCommand(BaseCommand):
         if not target_row.get("wifeName"):
             await self.send_text("对方还没有老婆。")
             return
-        set_exchange_request(group_id, target_id, requester_id, REQUEST_TTL)
+        ttl = self._settings["request_ttl"]
+        set_exchange_request(group_id, target_id, requester_id, ttl)
         await self.send_text(
-            f"已向 {target_id} 发起交换请求，请让对方在{REQUEST_TTL}秒内输入“{TRIGGER} 同意 @{requester_id}”或“{TRIGGER} 拒绝 @{requester_id}”。"
+            f"已向 {target_id} 发起交换请求，请让对方在{ttl}秒内输入“{TRIGGER} 同意 @{requester_id}”或“{TRIGGER} 拒绝 @{requester_id}”。"
         )
 
     async def _handle_response(self, conn, group_id: str, responder_id: str, mention_id: str, accept: bool) -> None:
@@ -171,10 +181,12 @@ class JhlpCommand(BaseCommand):
         req_entry = ensure_history_entry(requester_histories, target_wife)
         req_entry["getNum"] = req_entry.get("getNum", 0) + 1
         req_entry["isNtr"] = False
+        req_entry["exchangeGetCount"] = req_entry.get("exchangeGetCount", 0) + 1
 
         tgt_entry = ensure_history_entry(target_histories, requester_wife)
         tgt_entry["getNum"] = tgt_entry.get("getNum", 0) + 1
         tgt_entry["isNtr"] = False
+        tgt_entry["exchangeGetCount"] = tgt_entry.get("exchangeGetCount", 0) + 1
 
         conn.execute(
             """

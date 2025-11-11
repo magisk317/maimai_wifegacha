@@ -27,6 +27,7 @@ from ..utils import (
     DEFAULT_DB_PATH,
     create_group_wife_data,
     ensure_group_record,
+    ensure_history_entry,
     ensure_user_record,
     fetch_user,
     fetch_wife,
@@ -104,13 +105,13 @@ class LhCommand(BaseCommand):
             if not is_same_day(user_row.get("operationDate"), now_ms):
                 conn.execute(
                     """
-                    UPDATE wifeUser SET operationDate=?, divorceCount=0, ntrCount=0, wifeName=''
+                    UPDATE wifeUser
+                    SET operationDate=?, divorceCount=0, ntrCount=0
                     WHERE userId=? AND groupId=?
                     """,
                     (now_ms, user_id, group_id),
                 )
                 user_row["divorceCount"] = 0
-                user_row["wifeName"] = ""
             if user_row.get("divorceCount", 0) >= settings["limit"]:
                 await self.send_text(f"你已经离婚 {settings['limit']} 次了，够了吧。")
                 return False, "limit", True
@@ -131,17 +132,19 @@ class LhCommand(BaseCommand):
             create_group_wife_data(conn, wife_name, group_id)
 
             histories = load_histories(user_row.get("wifeHistories"))
-            for item in histories:
-                if item.get("wifeName") == wife_name:
-                    item["affection"] = max(0, item.get("affection", 0) - 1)
-                    break
+            history_entry = ensure_history_entry(histories, wife_name)
+            history_entry["affection"] = max(0, history_entry.get("affection", 0) - 1)
+            history_entry["divorceCount"] = history_entry.get("divorceCount", 0) + 1
+
+            total_affection = max(0, int(user_row.get("totalAffection") or 0) - 1)
             conn.execute(
                 """
                 UPDATE wifeUser
-                SET wifeHistories=?, wifeName='', divorceCount=COALESCE(divorceCount,0)+1, divorceDate=?, totalAffection=CASE WHEN totalAffection>0 THEN totalAffection-1 ELSE 0 END
+                SET wifeHistories=?, wifeName='', divorceCount=COALESCE(divorceCount,0)+1,
+                    divorceDate=?, totalAffection=?
                 WHERE userId=? AND groupId=?
                 """,
-                (json.dumps(histories, ensure_ascii=False), now_ms, user_id, group_id),
+                (json.dumps(histories, ensure_ascii=False), now_ms, total_affection, user_id, group_id),
             )
             increment_group_stat(conn, group_id, "divorceTotalCount", 1)
             update_wife_group_stat(conn, wife_row, group_id, "divorceCount", 1)
