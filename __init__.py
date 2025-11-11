@@ -1,0 +1,1 @@
+"""MaiMai Wifegacha plugin package."""

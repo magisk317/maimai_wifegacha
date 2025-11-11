@@ -1,0 +1,75 @@
+[plugin] # 插件基础配置（复制到 config.toml 后根据需要修改）
+enabled = true # 是否启用整套指令
+block_groups = [] # 被禁用的群列表
+
+[database] # 数据库设置
+path = "./data/koishi.db" # wifegacha SQLite 文件路径
+
+[draw] # 抽老婆
+enabled = true # 是否允许抽老婆
+block_groups = [] # 禁止抽老婆的群
+
+[query] # 查老婆
+enabled = true # 是否允许查询老婆
+block_groups = [] # 禁止查老婆的群
+
+[affection] # 亲亲（原日老婆）
+enabled = true # 是否开启亲亲功能
+cooldown = 5400 # 亲亲冷却时间（秒）
+block_groups = [] # 禁止亲亲的群
+detailed_reply = true # 是否显示详细好感信息
+voice_reply = false # 是否播放语音回复
+voice_dir = "./assets/wifeVoice" # 语音资源目录
+
+[album] # 老婆图鉴
+enabled = true # 是否开启图鉴
+block_groups = [] # 禁止图鉴的群
+include_ntr = false # 是否在图鉴中展示牛老婆信息
+
+[archives] # 档案查询
+cooldown = 10 # 冷却时间（秒）
+
+[ntr] # 牛老婆
+enabled = true # 是否开启牛老婆
+block_groups = [] # 禁止牛老婆的群
+max_attempts = 5 # 每日牛老婆次数
+probability_mode = "direct" # 概率模式：direct 或 dynamic
+direct_probability = 50 # direct 模式下的基础成功率
+
+[divorce] # 离婚
+enabled = true # 是否开启离婚
+block_groups = [] # 禁止离婚的群
+limit = 10 # 每日离婚上限
+cooldown = 10 # 离婚冷却时间（秒）
+
+[permissions] # 管理权限
+admin_ids = [] # 管理员账号
+all_operation_ids = [] # 拥有全部权限的账号集合
+upload_ids = [] # 允许添加老婆的账号
+update_ids = [] # 允许更新老婆的账号
+delete_ids = [] # 允许删除老婆的账号
+name_separator = "+" # 老婆名称与来源的分隔符
+
+[assets] # 资源目录
+wifegacha_dir = "./assets/wifegacha" # 原图目录
+resized_dir = "./assets/resized" # 缩略图目录
+render_mix_dir = "./assets/render_mix" # 合成海报目录
+image_quality = 75 # 图像压缩质量
+
+[recall] # 消息撤回
+enabled = false # 是否开启自动撤回
+delay = 60 # 撤回延迟（秒）
+draw = true # 是否撤回抽老婆消息
+ntr = true # 是否撤回牛老婆消息
+query = true # 是否撤回查老婆消息
+album = true # 是否撤回图鉴消息
+divorce = true # 是否撤回离婚消息
+exchange = true # 是否撤回交换老婆消息
+affection = true # 是否撤回亲亲消息
+add = true # 是否撤回添加老婆消息
+remove = true # 是否撤回删除老婆消息
+update = true # 是否撤回更新老婆消息
+archive = true # 是否撤回老婆档案消息
+user_archive = true # 是否撤回用户档案消息
+sync = true # 是否撤回同步数据消息
+rename = true # 是否撤回重命名消息

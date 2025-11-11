@@ -1,0 +1,12 @@
+# 本地配置不提交
+config.toml
+
+# 运行时缓存与生成文件
+cache/
+__pycache__/
+*.py[cod]
+*.log
+
+# 外部资源/数据库（需用户自备）
+resources/
+*.db

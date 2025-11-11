@@ -1,0 +1,23 @@
+{
+  "manifest_version": 1,
+  "name": "maimai_wifegacha",
+  "version": "0.0.1",
+  "description": "MaiMai 插件版的 wifegacha",
+  "author": {
+    "name": "auto-port",
+    "url": "https://docs.mai-mai.org/"
+  },
+  "license": "MIT",
+  "host_application": {
+    "min_version": "0.10.0"
+  },
+  "homepage_url": "https://docs.mai-mai.org/develop/plugin_develop/",
+  "repository_url": "https://docs.mai-mai.org/develop/plugin_develop/",
+  "keywords": ["maimai", "wifegacha", "game", "port"],
+  "categories": ["Games", "Utilities"],
+  "plugin_info": {
+    "is_built_in": false,
+    "plugin_type": "games",
+    "components": []
+  }
+}
